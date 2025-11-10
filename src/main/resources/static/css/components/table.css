@@ -1,0 +1,172 @@
+
+
+/*상단바*/
+
+.search{
+    top:6px;
+    left:10px;
+}
+
+.searchBar{
+    width: 35%;
+}
+
+.searchInput{
+    margin-left: 5px;
+}
+
+.clickable {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.clickable:hover {
+    background-color: #dc3545 !important; /* 빨간색 */
+    color: white !important;
+}
+
+
+.form-control{
+    border:none;
+    padding-left:32px;
+}
+
+
+.form-control:focus{
+    border:none;
+    box-shadow:none;
+}
+
+table{
+    font-family:"Noto Sans Batak";
+}
+
+.table-tbody-location{
+    font-size: 10px;
+}
+
+.table-thead-tr{
+    font-size: 15px;
+    text-align: center;
+    background-color : #ffe0b3 !important;
+}
+
+tbody{
+    text-align: center;
+    vertical-align: middle !important;
+    background: #fffaf0;
+    font-size: 13px;
+}
+
+th{
+    white-space: nowrap; /* 한 줄로 표시 */
+}
+
+
+/*버튼*/
+
+.attendanceBtn{
+    margin-top: 6px;
+    font-size: 12px;
+    border-radius: 1.2rem;
+}
+
+.courseBdg{
+    font-size: 12px;
+}
+
+.orangeBdg{
+    background-color: #f5a100;
+    border-color: #f5a100;
+    font-size: 13px; !important;
+    color: white;
+    white-space: nowrap; /* 한 줄로 표시 */
+}
+
+
+.editBtn, .dropBtn, .monthBtn {
+    display: inline-block;
+    outline: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px 0 rgb(213 217 217 / 50%);
+    background: #ffffff;
+    border: 1px solid #ff8d00;
+    font-size: 15px;
+    padding: 0 6px;
+    text-align: center;
+    font-weight: 400;
+    color: #ff8d00;
+    white-space: nowrap; /* 한 줄로 표시 */
+
+    :hover {
+        background: #ffffff;
+        color:#fbb155;
+        border-color: #fbb155;
+        box-shadow: 0 2px 5px 0 rgb(213 217 217 / 50%);
+    }
+
+}
+
+/*페이지네이션*/
+
+.pagination .page-item .page-link {
+    color: #f6b357; /* 기본 색상 */
+    border: 1px solid #dee2e6; /* 테두리 */
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #f8aa3c; /* 현재 페이지 색상 */
+    color: white;
+    border-color: #ffad37;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #6c757d;
+    pointer-events: none;
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+}
+
+.pagination .page-item .page-link:hover {
+    background-color: #e9ecef;
+}
+
+/* 📱 모바일 테이블 최적화 */
+@media (max-width: 768px) {
+
+    .responsive-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+    }
+
+    .responsive-table-wrapper table {
+        width: max-content;
+        min-width: 100%;
+    }
+
+    .table th,
+    .table td {
+        font-size: 12px; /* 모바일에선 글자 크기 줄이기 */
+        padding: 6px 8px;
+        white-space: nowrap;
+    }
+
+    .table thead {
+        font-size: 13px;
+    }
+
+    .table tbody {
+        font-size: 12px;
+    }
+
+    .d-flex.flex-wrap-on-mobile {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .d-flex.flex-wrap-on-mobile > .row {
+        margin-bottom: 1rem;
+    }
+}

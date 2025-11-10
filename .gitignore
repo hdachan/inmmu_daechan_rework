@@ -1,0 +1,74 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+# logs
+*.log
+app.log
+nohup.out
+
+# env files
+.env*
+src/main/resources/application-*.yml
+
+# PID
+*.pid
+src/main/java/inmuu/membermanagement/config/LoggingInterceptor.java
+src/main/java/inmuu/membermanagement/sqlgenerator/SqlGeneratorApplication.java
+src/main/java/inmuu/membermanagement/sqlgenerator/generator/ClassHistoryGenerator.java
+src/main/java/inmuu/membermanagement/sqlgenerator/generator/ClassSqlGenerator.java
+src/main/java/inmuu/membermanagement/sqlgenerator/generator/SessionSqlGenerator.java
+src/main/java/inmuu/membermanagement/sqlgenerator/generator/UserSqlGenerator.java
+src/main/java/inmuu/membermanagement/sqlgenerator/model/ClassHistoryRow.java
+src/main/java/inmuu/membermanagement/sqlgenerator/model/ClassRow.java
+src/main/java/inmuu/membermanagement/sqlgenerator/model/SessionRow.java
+src/main/java/inmuu/membermanagement/sqlgenerator/model/UserRow.java
+src/main/resources/application.yml
+src/main/resources/class.csv
+src/main/resources/class.sql
+src/main/resources/class_history.csv
+src/main/resources/classHistory.csv
+src/main/resources/session.csv
+src/main/resources/users.csv
+src/main/resources/output/class.sql
+src/main/resources/output/class_history.sql
+src/main/resources/output/session.sql
+src/main/resources/output/users.sql
+
+
+# 개인 환경 변수 스크립트
+config.sh

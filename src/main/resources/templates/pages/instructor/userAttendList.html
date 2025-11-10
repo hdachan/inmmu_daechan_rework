@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 등록'">
+
+<th:block layout:fragment="extra-css">
+    <link href="/css/components/table.css" rel="stylesheet">
+    <link href="/css/components/userAttendList-responsive.css" rel="stylesheet">
+</th:block>
+
+<body>
+
+<main layout:fragment="content" class="container">
+
+    <div class="mb-2 d-flex justify-content-between align-items-center">
+        <!-- 좌측: 검색창 -->
+        <div class="d-flex align-items-center">
+            <div class="position-relative">
+                <input class="form-control ps-4 searchInput" id="searchInput" style="width: 100%;" placeholder="회원 이름 검색">
+            </div>
+
+            <div class="d-flex ms-2 align-items-center month-filter-wrapper">
+                <input type="month" id="monthFilter" class="form-control">
+            </div>
+
+        </div>
+
+        <div class="d-flex align-items-center px-2">
+            <!-- 요약 테이블 삽입 -->
+
+            <div class="row mb-3">
+                <div class="col responsive-table-wrapper">
+                    <table class="table table-sm table-bordered text-center w-auto mx-auto">
+                        <thead class="table-light">
+                        <tr>
+                            <th>수강</th>
+                            <th>종료</th>
+                            <th>홀딩</th>
+                            <th>1시간</th>
+                            <th>30분</th>
+                            <th>레코딩</th>
+                            <th>입시</th>
+                            <th>이론</th>
+                            <th>인센1</th>
+                            <th>인센2</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td data-label="수강" id="needPayAndPaidCount"></td>
+                            <td data-label="종료" id="dropCount"></td>
+                            <td data-label="홀딩" id="holdingCount"></td>
+                            <td data-label="1시간" id="oneHourCount"></td>
+                            <td data-label="30분" id="thirtyMinCount"></td>
+                            <td data-label="레코딩" id="recording"></td>
+                            <td data-label="입시" id="uni"></td>
+                            <td data-label="이론" id="theory"></td>
+                            <td data-label="인센1" id="incentive1"></td>
+                            <td data-label="인센2" id="incentive2"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 강사 출석부 목록 -->
+    <div class="table-responsive">
+        <table class="table">
+            <thead class="table-thead">
+            <tr class="bg-light table-thead-tr">
+                <th scope="col" width="5%"></th>
+                <th scope="col" width="5%">이름</th>
+                <th scope="col" width="7%">출석</th>
+                <th scope="col" width="5%">유형</th>
+                <th scope="col" width="5%">폰번호</th>
+                <th scope="col" width="7%">상태</th>
+                <th scope="col" width="7%">잔여회차</th>
+                <th scope="col" width="5%">회차</th>
+                <th scope="col" width="7%">수강과목</th>
+                <th scope="col" width="7%">당월수업</th>
+                <th scope="col" width="7%">등록일</th>
+                <th scope="col" width="15%">비고</th>
+            </tr>
+            </thead>
+            <tbody id="attendanceTableBody">
+            </tbody>
+
+        </table>
+    </div>
+
+    <div id="noDataMessage" class="text-center text-muted" style="display: none; padding: 20px;">
+        조회된 데이터가 없습니다.
+    </div>
+
+    <!-- 페이지네이션 -->
+    <nav>
+        <ul class="pagination justify-content-center" id="pagination">
+            <!-- 동적 페이지 버튼 -->
+        </ul>
+    </nav>
+
+    <!-- 출석 날짜 선택 모달 -->
+    <div class="modal fade" id="attendanceDateModal" tabindex="-1" aria-labelledby="attendanceDateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="attendanceDateModalLabel">출석 날짜 선택</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <div id="attendanceErrorMessage" class="text-danger mb-2" style="display:none;"></div>
+                    <!-- 날짜만 입력 -->
+                    <div class="mb-3">
+                        <label for="attendanceDateInput" class="form-label">출석 날짜</label>
+                        <input
+                                type="date"
+                                id="attendanceDateInput"
+                                class="form-control"
+                                th:value="${T(java.time.LocalDate).now()}"
+                        />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" id="confirmAttendanceDateBtn" class="btn btn-primary">확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<th:block layout:fragment="extra-js">
+    <script type="text/javascript" src="/js/userAttendList.js"></script>
+</th:block>
+</body>
+</html>

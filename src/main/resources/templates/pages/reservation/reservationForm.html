@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'레슨실 예약'">
+
+<th:block layout:fragment="extra-css">
+    <link th:href="@{/css/layout/reservationForm.css}" rel="stylesheet">
+</th:block>
+
+<body>
+<main layout:fragment="content" class="container">
+
+    <div class="mb-2 d-flex flex-column">
+        <!-- 층 선택 -->
+        <div class="mb-3">
+            <select id="floorSelect" class="form-select form-select-sm w-auto">
+                <option value="">층을 선택하세요.</option>
+                <option value="7층">7층</option>
+                <option value="5층">5층</option>
+            </select>
+        </div>
+
+        <!-- 방 배지 목록 -->
+        <div class="mb-3">
+            <div id="roomBadgeContainer" class="d-flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="roomInfoDisplay" class="mt-2 fw-bold text-primary"></div>
+    </div>
+
+    <div id="reservationTableContainer" class="table-responsive mt-4 mb-4">
+    <table>
+        <thead>
+        <tr id="dateHeaderRow">
+            <th>시간</th>
+            <th>월</th>
+            <th>화</th>
+            <th>수</th>
+            <th>목</th>
+            <th>금</th>
+            <th>토</th>
+        </tr>
+        </thead>
+        <tbody id="reservationTableBody">
+        </tbody>
+    </table>
+    </div>
+    <button type="button" class="btn mt3-l btn-sm mt btn-primary" id="submitReservationBtn">저장</button>
+</main>
+<th:block layout:fragment="extra-js">
+    <script th:inline="javascript">
+        let loggedStaffId = [[${staffId}]];
+        let loggedRole = [[${role}]];
+    </script>
+    <script type="text/javascript" src="/js/reservationForm.js"></script>
+</th:block>
+</body>
+</html>

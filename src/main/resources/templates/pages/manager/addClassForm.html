@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 등록'">
+
+        <th:block layout:fragment="extra-css">
+            <link th:href="@{/css/layout/regForm.css}" rel="stylesheet">
+            <link th:href="@{/css/components/bootstrap-datepicker.css}" rel="stylesheet" type="text/css">
+        </th:block>
+
+    <body>
+        <main layout:fragment="content" class="container">
+
+                    <div class=" text-center mt-5 ">
+                        <h1 class="memberRegH1"> 클래스 등록 (<span th:text="${userInfo.branchName}"></span>점) </h1>
+                    </div>
+
+                    <div class="row ">
+                        <div class="col-lg-7 mx-auto">
+                            <div class="card mt-2 mx-auto p-4 bg-light shadow-lg cardBody">
+                                <div class="card-body bg-light">
+
+                                    <div class = "container">
+
+                                        <form id="classRegisterForm" th:object="${classRegisterDTO}">  <!-- ✅ (1) id 추가 -->
+                                            <input type="hidden" name="userId" th:value="${user.userId}">
+                                            <input type="hidden" name="branchId" th:value="${branchId}">
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <label>이름 *</label>
+                                                    <input type="text" class="form-control" th:value="${user.username}" readonly>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <label>과목</label>
+                                                    <select id="courseSelect"
+                                                            class="form-control"
+                                                            name="courseName"
+                                                            th:attr="data-one-day-course-name=${oneDayCourseName}">
+                                                        <option th:each="course : ${courseList}"
+                                                                th:value="${course.courseName}"
+                                                                th:text="${course.courseName}"></option>
+                                                    </select>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <label>담당 강사</label>
+                                                    <select class="form-control" name="staffId">
+                                                        <option th:each="staff : ${staffList}" th:value="${staff.staffId}" th:text="${staff.staffName}"></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <!-- ONEDAYCLASS 선택 시만 보여질 결제 수단 -->
+                                            <div id="payMethodRow" class="row" style="display:none;">
+                                                <div class="col-md-12">
+                                                    <label>결제 수단 *</label>
+                                                    <select name="payMethod" class="form-control">
+                                                        <option th:each="pm : ${payMethodList}"
+                                                                th:value="${pm}"
+                                                                th:text="${pm}"></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div id="durationRow" class="row">
+                                                <div class="col-md-4">
+                                                    <input type="radio" name="classDuration" value="THIRTY_MIN" required>
+                                                    <label>30분</label>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="radio" name="classDuration" value="ONE_HOUR" required>
+                                                    <label>1시간</label>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="radio" name="classDuration" value="RECORDING" required>
+                                                    <label>레코딩</label>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="radio" name="classDuration" value="UNI" required>
+                                                    <label>입시</label>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <input type="radio" name="classDuration" value="THEORY" required>
+                                                    <label>음악이론</label>
+                                                </div>
+                                            </div>
+
+
+                                            <!-- 2️⃣ ▶ ONEDAYCLASS용 숨김 input (기본은 disabled 상태) -->
+                                            <input type="hidden" id="hiddenDuration" name="classDuration" value="" disabled>
+
+                                            <div class="row">
+                                                <div class="col-md-12 text-center">
+                                                    <button type="submit" class="btn btn-send">클래스 등록</button>  <!-- ✅ (2) 기존 <input type="submit"> → <button type="submit"> 로 변경 -->
+                                                </div>
+                                            </div>
+                                        </form>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        </main>
+        <th:block layout:fragment="extra-js">
+            <!-- 1) Thymeleaf 인라인 JS로 oneDayCourseId를 변수에 담아두기 -->
+            <script th:inline="javascript">
+                /*<![CDATA[*/
+                const oneDayCourseName = /*[[${oneDayCourseName}]]*/ 'ONEDAYCLASS';
+                /*]]>*/
+            </script>
+
+            <!-- 2) 실제 로직이 담긴 외부 JS 로드 -->
+            <script type="text/javascript" th:src="@{/js/addClassForm.js}"></script>
+        </th:block>
+    </body>
+</html>

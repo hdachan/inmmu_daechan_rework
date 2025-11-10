@@ -1,0 +1,23 @@
+<header th:fragment="header">
+    <nav class="navbar mb-4">
+        <div class="container-fluid">
+            <!-- Toggle Sidebar 버튼 -->
+            <button class="btn btn-primary btn-sm sideMenuBtn" id="toggleSidebar">
+                MENU
+            </button>
+
+
+            <form id="logoutForm" th:action="@{/logout}" method="post" style="display: none;">
+                <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+            </form>
+            <button type="button" class="btn btn-outline-warning branchNameBtn" id="logoutButton"
+                    th:text="${userInfo != null ? (userInfo.branchName + '점 ' + userInfo.staffName + ' ' + userInfo.roleDisplayName + '님') : '로그인 안됨'}">
+            </button>
+            <script>
+                document.getElementById("logoutButton").addEventListener("click", function (){
+                    document.getElementById("logoutForm").submit();
+                });
+            </script>
+        </div>
+    </nav>
+</header>

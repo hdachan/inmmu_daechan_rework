@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 등록'">
+
+
+<th:block layout:fragment="extra-css">
+    <link href="/css/components/table.css" rel="stylesheet">
+</th:block>
+
+<body>
+<main layout:fragment="content" class="container">
+
+    <div class="mb-2 d-flex justify-content-between align-items-center">
+
+        <!--상단 컴포넌트-->
+        <div class="d-flex align-items-center">
+
+            <!-- 검색 및 필터 폼 -->
+            <form action="/manager/users/userList" method="get" class="d-flex align-items-center">
+                <!-- 이름 검색 -->
+                <input type="text" class="form-control me-2 searchBar" name="searchTerm" th:value="${searchTerm}" placeholder="이름,전화번호 검색">
+
+                <!-- 과목 필터 -->
+                <select class="form-select form-select-sm me-2 w-auto" name="courseId">
+                    <option value="0">체험과목</option>  <!-- ✅ 기본값을 0으로 설정 -->
+                    <option th:each="course : ${courseList}" th:value="${course.courseId}" th:text="${course.courseName}"
+                            th:selected="${courseId == course.courseId}"></option>
+                </select>
+
+                <!-- 강사 필터 -->
+                <select class="form-select form-select-sm me-2 w-auto btn-sm" name="staffId">
+                    <option value="0">강사</option>  <!-- ✅ 기본값을 0으로 설정 -->
+                    <option th:each="staff : ${staffList}" th:value="${staff.staffId}" th:text="${staff.staffName}"
+                            th:selected="${staffId == staff.staffId}"></option>
+                </select>
+
+                <!-- 검색 버튼 -->
+                <button type="submit" class="btn btn-sm user-search-btn">검색</button>
+
+            </form>
+
+
+            <!-- 회원등록 및 정보 수정 버튼 -->
+            <div class="d-flex ms-2 align-items-center">
+                <a class="btn ms-2 editBtn" th:href="@{/manager/users/addUserForm}"><i class="bi bi-person-add"></i></a>
+                <button class="btn ms-2 editBtn" data-bs-toggle="modal" id="editMemberButton" data-bs-target="#editMemberModal">
+                    <i class="bi bi-gear-fill"></i>
+                </button>
+                <button class="btn ms-2 editBtn" id="addClassButton">
+                    <i class="bi bi-backpack-fill"></i>
+                </button>
+            </div><!-- 좌측 컴포넌트 끝 -->
+        </div> <!-- 상단 컴포넌트 끝 -->
+
+    </div>
+
+
+    <div class="table-responsive">
+        <table class="table table-responsive">
+            <thead class="table-thead">
+            <tr class="bg-light table-thead-tr">
+                <th scope="col" width="5%"></th>
+                <th scope="col" width="5%">이름</th>
+                <th scope="col" width="10%">연락처</th>
+                <th scope="col" width="5%">등록</th>
+                <th scope="col" width="10%">과목</th>
+                <th scope="col" width="5%">강사</th>
+                <th scope="col" width="10%">체험일</th>
+                <th scope="col" width="5%">알리고</th>
+                <th scope="col" width="5%">문자</th>
+                <th scope="col" width="10%">유입경로</th>
+                <th scope="col" width="5%">키워드</th>
+                <th scope="col" width="15%">비고</th>
+                <th scope="col" width="5%"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${userPage}">
+                <!-- 체크박스 -->
+                <td><input type="checkbox" th:value="${user.userId}" class="userCheckbox"></td>
+
+                <!-- 이름 -->
+                <td th:text="${user.username}"></td>
+
+                <!-- 연락처 (2단 데이터 바인딩) -->
+                <td>
+                    <div th:text="${user.phone}"></div>
+                    <div th:if="${user.secondPhone != null}" th:text="${user.secondPhone}"></div>
+                </td>
+
+                <!-- 등록 상태 -->
+                <td>
+                      <span class="badge orangeBdg"
+                            th:text="${user.regStatus.toString() == 'REG'
+                                       or user.regStatus.toString() == 'REG_LATER'
+                                     ? '등록'
+                                     : '미등록'}">
+                      </span>
+                </td>
+
+
+                <!-- 체험 과목 -->
+                <td th:text="${user.trialCourseName != null ? user.trialCourseName : ''}"></td>
+
+                <!-- 체험 강사 -->
+                <td th:text="${user.trialStaffName != null ? user.trialStaffName : ''}"></td>
+
+                <!-- 체험일 -->
+                <td th:text="${#temporals.format(user.joinAt, 'yyyy-MM-dd')}"></td>
+
+                <!-- 알리고 확인 체크박스 -->
+                <td>
+                    <input type="checkbox" th:checked="${user.aligo}"
+                           th:data-user-id="${user.userId}"
+                           class="update-aligo">
+                </td>
+
+                <!-- 문자 전송 체크박스 -->
+                <td>
+                    <input type="checkbox" th:checked="${user.isTexted}"
+                           th:data-user-id="${user.userId}"
+                           class="update-texted">
+                </td>
+
+                <!-- 유입경로 -->
+                <td>
+                    <span th:classappend="'badge orangeBdg'" th:text="${user.userRefer.getDisplayName() != null ? user.userRefer.getDisplayName() : ''}"></span>
+                </td>
+
+                <!-- 키워드 -->
+                <td th:text="${user.userReferDetail != null ? user.userReferDetail : ''}"></td>
+
+                <!-- 비고 -->
+                <td th:text="${user.trialMemo != null ? user.trialMemo : ''}"></td>
+
+                <td>
+                    <button th:value="${user.userId}" class="btn btn-sm btn-outline-danger delete-class-btn">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- Bootstrap Pagination -->
+    <nav aria-label="Page navigation" th:if="${userPage.totalPages > 1}">
+        <ul class="pagination justify-content-center">
+
+            <!-- 이전 블록 -->
+            <li class="page-item" th:classappend="${startPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/manager/users/userList(
+                      page=${startPage - blockSize},
+                      branchId=${branchId},
+                      searchTerm=${searchTerm},
+                      courseId=${courseId},
+                      staffId=${staffId}
+                    )}">&laquo;</a>
+            </li>
+
+            <!-- 블록 내 페이지 -->
+            <li th:each="i : ${#numbers.sequence(startPage, endPage - 1)}"
+                class="page-item"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/manager/users/userList(
+                      page=${i},
+                      branchId=${branchId},
+                      searchTerm=${searchTerm},
+                      courseId=${courseId},
+                      staffId=${staffId}
+                    )}"
+                   th:text="${i + 1}">1</a>
+            </li>
+
+            <!-- 다음 블록 -->
+            <li class="page-item" th:classappend="${endPage >= userPage.totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/manager/users/userList(
+                      page=${endPage},
+                      branchId=${branchId},
+                      searchTerm=${searchTerm},
+                      courseId=${courseId},
+                      staffId=${staffId}
+                    )}">&raquo;</a>
+            </li>
+
+        </ul>
+    </nav>
+
+
+
+    <!--모달-->
+    <!-- 회원 정보 수정 모달 -->
+    <div class="modal fade" id="editMemberModal" tabindex="-1" aria-labelledby="editMemberModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editMemberModalLabel">회원 정보 수정</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <form>
+                        <!-- 이름 수정 -->
+                        <div class="mb-3">
+                            <label for="modalUsername" class="form-label fw-bold">이름</label>
+                            <input type="text" class="form-control" id="modalUsername" value="홍길동">
+                        </div>
+
+                        <!-- 연락처 수정 -->
+                        <div class="mb-3">
+                            <label for="modalPhone" class="form-label fw-bold">연락처</label>
+                            <input type="text" class="form-control" id="modalPhone" value="010-1234-5678">
+                        </div>
+
+                        <!-- 연락처2 수정 -->
+                        <div class="mb-3">
+                            <label for="modalSecondPhone" class="form-label fw-bold">비상 연락처</label>
+                            <input type="text" class="form-control" id="modalSecondPhone" value="010-1234-5678">
+                        </div>
+
+                        <!-- 체험일 수정 -->
+                        <div class="mb-3">
+                            <label for="modalTrialDate" class="form-label fw-bold">체험일</label>
+                            <input
+                                    type="date"
+                                    class="form-control"
+                                    id="modalTrialDate"
+                                    required
+                            >
+                        </div>
+
+                        <!-- 배정강사 선택 -->
+                        <div class="mb-3">
+                            <label for="assignedTeacher" class="form-label fw-bold">체험레슨 배정강사</label>
+                            <select class="form-select" id="assignedTeacher" name="staffId">
+                                <option value="0">전체 강사</option>  <!-- ✅ 기본값을 0으로 설정 -->
+                                <option th:each="staff : ${staffList}" th:value="${staff.staffId}" th:text="${staff.staffName}"
+                                        th:selected="${staffId == staff.staffId}"></option>
+                            </select>
+                        </div>
+                        <!-- 비고 수정 -->
+                        <div class="mb-3">
+                            <label for="modalTrialMemo" class="form-label fw-bold">비고</label>
+                            <textarea class="form-control" id="modalTrialMemo" rows="3">특이사항 없음</textarea>
+                        </div>
+
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                    <button type="button" id="saveUserChanges" class="btn btn-primary" data-bs-dismiss="modal">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+
+<th:block layout:fragment="extra-js">
+    <script type="text/javascript" src="/js/userList.js"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,59 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/inmuu_dev?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&defaultAuthenticationPlugin=mysql_native_password
+    username: root
+    password: 2516
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect  # MySQL8Dialect 대신 MySQLDialect로 변경
+    hibernate:
+      ddl-auto: update  # update -> create로 변경
+    show-sql: true
+
+  session:
+    store-type: jdbc
+    jdbc:
+      table-name: SPRING_SESSION
+      initialize-schema: always  # 테이블 자동 생성 허용
+    timeout: 3600s
+
+  logging:
+    level:
+      root: INFO
+      org.springframework: DEBUG
+      org.springframework.security: DEBUG
+      org.hibernate.SQL: DEBUG  # Hibernate SQL 로그 추가
+      org.hibernate.type.descriptor.sql: TRACE  # SQL 바인딩 파라미터 로그
+
+  security:
+    user:
+      password: admin
+
+  application:
+    name: member-management
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'    # dev 프로파일에선 actuator 전체 오픈
+  endpoint:
+
+    prometheus:
+      enabled: true
+
+encryption:
+  password: ${ENC_PASSWORD}
+  salt: ${ENC_SALT}
+
+sentry:
+  dsn:
+  environment: production      # 운영환경 표시
+  traces-sample-rate: 1.0      # 100% 샘플링(운영 시 적절히 낮춰주세요)
+  send-default-pii: true       # 사용자 정보(로그인 유저) 전송

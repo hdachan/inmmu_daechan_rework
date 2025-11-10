@@ -1,0 +1,81 @@
+/* 반응형 처리 */
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+        width: 100%;
+        border-top-right-radius: 0px;
+    }
+    .sidebar.show {
+        display: block;
+    }
+    .headerAndMainContent {
+        margin-left: 0;
+        margin-top: 30px; /* navbar 높이만큼 조정 */
+    }
+
+    /* ul 요소를 60픽셀 밑으로 이동 */
+    .sidebar .list-unstyled {
+        margin-top: 60px;
+    }
+
+    .branchNameBtn{
+        background-color: #ffffff;
+    }
+
+    .branchNameBtn:hover{
+        /*background-color: #ffffff;*/
+        border-color: #ffc107;
+        background-color: #ffffff;
+    }
+
+
+    /* 반응형일 때 .navbar 스타일 변경 */
+    .navbar {
+        width: 100%; /* 너비를 100%로 변경 */
+        position: relative; /* 위치를 relative로 변경 */
+        top: 0; /* top 값을 0으로 변경 */
+        right: 0; /* right 값을 0으로 변경 */
+        /*border-radius: 0; !* 둥근 모서리 없애기 *!*/
+        background-color: #ffcc3a;
+        border: 1px solid #f8aa3c;
+    }
+
+    .logoAndList{
+        margin-top: 131px;
+    }
+
+    .sideMenuBtn:hover {
+        background-color: #f5a100;
+        border-color: #f5a100; /* Bootstrap 버튼의 기본 스타일을 유지하려면 경계선 색상도 변경 */
+    }
+
+    .sideMenuBtn:not(:hover) {
+        background-color: #f5a100; /* 마우스를 뗐을 때 돌아갈 색상 */
+    }
+
+
+    .sideMenuBtn{
+        background-color: #f5a100;
+        border-color: #fd9e0d;
+    }
+
+    .mainContent.d-none { display: none !important; }
+}
+
+/* Toggle 버튼 숨김 처리 */
+#toggleSidebar {
+    display: none; /* 기본적으로 숨김 */
+}
+
+
+
+/* 768px 이하일 때 Toggle 버튼 보이기 */
+@media (max-width: 768px) {
+
+    #toggleSidebar {
+        display: inline-block;
+    }
+
+
+
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'강사 등록'">
+
+<head>
+    <th:block layout:fragment="extra-css">
+        <link th:href="@{/css/layout/regForm.css}" rel="stylesheet">
+        <link th:href="@{/css/components/bootstrap-datepicker.css}" rel="stylesheet">
+    </th:block>
+</head>
+
+<body>
+<main layout:fragment="content" class="container">
+    <div class="text-center mt-5">
+        <h1 class="memberRegH1">강사 등록</h1>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 mx-auto">
+            <div class="card mt-2 mx-auto p-4 bg-light shadow-lg cardBody">
+                <div class="card-body bg-light">
+                    <div class="container">
+                        <form th:action="@{/manager/staffs/addStaff}" th:object="${staffRegisterDTO}" method="post">
+                            <div class="controls">
+
+                                <!-- 1번째 ROW -->
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="form_username">이름 *</label>
+                                            <input id="form_username" type="text" th:field="*{staffName}" class="form-control" placeholder="이름" required>
+                                            <span th:if="${#fields.hasErrors('staffName')}" th:errors="*{staffName}" style="color: red;"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="form_branch">등록 지점 *</label>
+                                            <select id="form_branch" th:field="*{branchId}" class="form-control" required>
+                                                <option value="" selected disabled>등록 지점 선택</option>
+                                                <option th:each="branch : ${branches}" th:value="${branch.branchId}" th:text="${branch.branchName}"></option>
+                                            </select>
+                                            <span th:if="${#fields.hasErrors('branchId')}" th:errors="*{branchId}" style="color: red;"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>로그인 ID:</label>
+                                            <input type="text" th:field="*{loginId}" class="form-control" placeholder="영문·숫자 조합 4~20자" />
+                                            <p th:if="${#fields.hasErrors('loginId')}"
+                                               th:errors="*{loginId}"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 2번째 ROW -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="form_birth">생년월일 *</label>
+                                            <input id="form_birth" type="date" th:field="*{staffBirth}" class="form-control datepicker" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="form_course">담당 과목 *</label>
+                                            <select id="form_course" th:field="*{courseId}" class="form-control" required>
+                                                <option value="" selected disabled>과목 선택</option>
+                                                <option th:each="course : ${courses}" th:value="${course.courseId}" th:text="${course.courseName}"></option>
+                                            </select>
+                                            <span th:if="${#fields.hasErrors('courseId')}" th:errors="*{courseId}" style="color: red;"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3번째 ROW -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="form_loginId">핸드폰번호 *</label>
+                                            <input id="form_loginId" type="text" th:field="*{phone}" class="form-control" placeholder="핸드폰 번호 입력" required>
+                                            <span th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" style="color: red;"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="form_password">비밀번호 *</label>
+                                            <input id="form_password" type="password" th:field="*{password}" class="form-control" placeholder="비밀번호 입력" required>
+                                            <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" style="color: red;"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+<!--                                <input type="hidden" th:field="*{role}" />-->
+
+                                <!-- 버튼 -->
+                                <div class="col-md-12 text-center">
+                                    <button type="submit" class="btn btn-success btn-send pt-2 btn-block">강사 등록</button>
+                                </div>
+
+                            </div> <!-- controls end -->
+                        </form>
+
+                        <p th:if="${error}" style="color: red;" th:text="${error}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block layout:fragment="extra-js">
+<!--    <script type="text/javascript" th:src="@{/js/bootstrap-datepicker.js}"></script>-->
+    <script th:src="@{/js/datepicker.js}" defer></script>
+    <script type="text/javascript" th:src="@{/js/bootstrap-datepicker.ko.min.js}"></script>
+</th:block>
+
+</body>
+</html>

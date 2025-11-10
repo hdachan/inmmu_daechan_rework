@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'클래스 목록'">
+
+<th:block layout:fragment="extra-css">
+    <link href="/css/components/table.css" rel="stylesheet">
+</th:block>
+
+<body th:attr="data-success-message=${successMessage}, data-error-message=${errorMessage}">
+
+<main layout:fragment="content" class="container">
+
+    <div class="mb-2 d-flex justify-content-between align-items-center">
+
+        <!-- 좌측 컴포넌트 -->
+        <div class="d-flex align-items-center">
+            <!-- 서치바 -->
+            <div class="position-relative">
+                <input class="form-control ps-4" id="searchInput" style="width:90%;" placeholder="이름, 메모, 번호 검색">
+            </div>
+
+            <!-- 버튼 그룹 -->
+            <div class="d-flex ms-2 align-items-center">
+                <button class="btn ms-2 editBtn" id="editMemoAndStatusButton"><i class="bi bi-gear-fill"></i></button>
+                <a class="btn ms-2 editBtn" id="addSessionButton"><i class="bi bi-credit-card"></i></a>
+                <button class="btn ms-2 editBtn" id="refundSessionButton"><i class="bi bi-window-x"></i></button>
+                <button class="btn ms-2 editBtn" id="paymentHistoryButton"><i class="bi bi-card-text"></i></button>
+            </div>
+
+        </div> <!-- 좌측 컴포넌트 끝 -->
+
+        <!-- 우측 컴포넌트 -->
+        <div class="d-flex align-items-center px-2">
+            <!-- 과목 필터 -->
+            <select id="courseFilter" class="form-select form-select-sm me-2 w-auto btn-sm">
+                <option value="">과목</option>  <!-- 기본값을 0으로 설정 -->
+            </select>
+
+            <!-- 강사 필터 -->
+            <select id="staffFilter" class="form-select form-select-sm me-2 w-auto btn-sm">
+                <option value="">강사</option>  <!-- 기본값을 0으로 설정 -->
+            </select>
+
+            <!-- 상태 필터 -->
+            <select class="form-select form-select-sm me-2 w-auto btn-sm" id="statusFilter">
+                <option value="">상태</option>
+                <option value="NEED_PAY">재결제</option>
+                <option value="PAID">결제완료</option>
+                <option value="HOLDING">홀딩</option>
+                <option value="DROP">수업종료</option>
+                <option value="REASSIGNMENT">재배정</option>
+            </select>
+
+            <!-- 시수 유형 필터 -->
+            <select class="form-select form-select-sm me-2 w-auto btn-sm" id="classDurationFilter">
+                <option value="">시수유형</option>
+                <option value="ONE_HOUR">한시간</option>
+                <option value="THIRTY_MIN">삼십분</option>
+                <option value="UNI">입시</option>
+                <option value="RECORDING">레코딩</option>
+                <option value="THEORY">음악이론</option>
+                <option value="ONEDAY">원데이</option>
+            </select>
+
+            <!-- 월별 조회 -->
+            <input type="month" id="monthFilter" class="form-control">
+        </div>
+
+        <!-- 요약 테이블 삽입 -->
+        <div class="row mb-3">
+            <div class="col">
+                <table class="table table-sm table-bordered text-center w-auto mx-auto">
+                    <thead class="table-light">
+                    <tr>
+                        <th>재결제</th>
+                        <th>결제</th>
+                        <th>종료</th>
+                        <th>홀딩</th>
+                        <th>총원</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td id="needPayCount"></td>
+                        <td id="paidCount"></td>
+                        <td id="dropCount"></td>
+                        <td id="holdingCount"></td>
+                        <td id="totalCount"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 클래스 목록 테이블 -->
+    <div class="table-responsive">
+        <table class="table">
+            <thead class="table-thead">
+            <tr class="bg-light table-thead-tr">
+                <th scope="col" width="5%"></th>
+                <th scope="col" width="10%">이름</th>
+                <th scope="col" width="10%">수강과목</th>
+                <th scope="col" width="5%">출석</th>
+                <th scope="col" width="5%">회차</th>
+                <th scope="col" width="5%">잔여회차</th>
+                <th scope="col" width="10%">수강상태</th>
+                <th scope="col" width="5%">당월수업</th>
+                <th scope="col" width="10%">강사</th>
+                <th scope="col" width="10%">등록일</th>
+<!--                <th scope="col" width="10%">수업시간</th>-->
+                <th scope="col" width="40%">비고</th>
+                <th scope="col" width="5%"></th>
+            </tr>
+            </thead>
+            <tbody id="classTableBody">
+            <!-- AJAX 로드 데이터 -->
+                <div id="noDataMessage" style="display: none; text-align: center; padding: 20px; font-weight: bold; color: gray;">
+                    조회된 데이터가 없습니다.
+                </div>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 페이지네이션 -->
+    <nav>
+        <ul class="pagination justify-content-center" id="pagination">
+            <!-- 페이지 버튼 동적 생성 -->
+        </ul>
+    </nav>
+
+    <!-- 클래스 수정 모달 -->
+    <div class="modal fade" id="editClassModal" tabindex="-1" aria-labelledby="editClassModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editClassModalLabel">클래스 수정</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 숨겨진 클래스 ID -->
+                    <input type="hidden" id="editClassId">
+
+                    <!-- 현재 메모 입력 -->
+                    <div class="mb-3">
+                        <label for="editMemoInput" class="form-label fw-bold">비고</label>
+                        <textarea id="editMemoInput" class="form-control" rows="3" placeholder="비고 내용을 입력하세요."></textarea>
+                    </div>
+
+                    <!-- 수강 상태 선택 -->
+                    <div class="mb-3">
+                        <label for="editStatusSelect" class="form-label fw-bold">수강 상태 수정</label>
+                        <select id="editStatusSelect" class="form-select form-select-sm me-2 w-auto btn-sm">
+                            <option value="" selected disabled> 상태 선택</option>
+                            <option value="HOLDING">홀딩</option>
+                            <option value="DROP">수강종료</option>
+                            <option value="RETURN">복귀</option>
+                            <option value="REASSIGNMENT">재배정</option>
+                        </select>
+                    </div>
+                    <!--수강 과목 설정-->
+                    <div class="mb-3">
+                        <label for="editCourseSelect" class="form-label fw-bold">수강 과목 수정</label>
+                        <select id="editCourseSelect" class="form-select form-select-sm me-2 w-auto btn-sm">
+                            <option value="" disabled selected>과목 선택</option>  <!-- 기본값을 0으로 설정 -->
+                            <option value="1">보컬</option>
+                            <option value="2">피아노</option>
+                            <option value="3">기타</option>
+                            <option value="4">드럼</option>
+                            <option value="5">베이스</option>
+                            <option value="6">미디</option>
+                            <option value="7">작곡</option>
+                            <option value="8">레코딩</option>
+                            <option value="9">우쿠렐레</option>
+                            <option value="10">랩</option>
+                            <option value="13">음악이론</option>
+                        </select>
+                    </div>
+
+                    <!--수업 시수 설정-->
+                    <div class="mb-3">
+                        <label for="editClassDurationSelect" class="form-label fw-bold">수강 유형 수정</label>
+                        <select id="editClassDurationSelect" class="form-select form-select-sm me-2 w-auto btn-sm">
+                            <option value="" selected disabled> 수업 유형 선택</option>
+                            <option value="THIRTY_MIN">30분</option>
+                            <option value="ONE_HOUR">1시간</option>
+                            <option value="RECORDING">레코딩</option>
+                            <option value="UNI">입시</option>
+                            <option value="THEORY">음악이론</option>
+                            <option value="ONEDAY">원데이클래스</option>
+                        </select>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary" id="saveEditClassButton">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결제 히스토리 모달 -->
+    <div class="modal fade" id="payHistoryModal" tabindex="-1" aria-labelledby="payHistoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">결제 히스토리</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>결제유형</th>
+                            <th>결제/환불일</th>
+                            <th>결제/환불 방법</th>
+                            <th>결제/환불 횟수</th>
+                            <th>환불사유</th>
+                        </tr>
+                        </thead>
+                        <tbody id="payHistoryTableBody">
+                        <!-- 데이터 동적 추가 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 출석 처리 모달 -->
+
+    <div class="modal fade" id="attendanceDateModal" tabindex="-1" aria-labelledby="attendanceDateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="attendanceDateModalLabel">출석 날짜 선택</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="attendanceErrorMessage" class="text-danger mb-2" style="display:none;"></div>
+                    <!-- 날짜만 입력 -->
+                    <div class="mb-3">
+                        <label for="attendanceDateInput" class="form-label">출석 날짜</label>
+                        <input
+                                type="date"
+                                id="attendanceDateInput"
+                                class="form-control"
+                                th:value="${T(java.time.LocalDate).now()}"
+                        />
+                    </div>
+            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" id="confirmAttendanceDateBtn" class="btn btn-primary">확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block layout:fragment="extra-js">
+
+
+    <script   type="text/javascript" th:src="@{/js/classManageList.js}"></script>
+</th:block>
+</body>
+</html>

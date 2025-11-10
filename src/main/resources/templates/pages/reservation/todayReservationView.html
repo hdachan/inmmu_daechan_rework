@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'레슨실 당일 예약 현황'">
+
+<th:block layout:fragment="extra-css">
+    <link th:href="@{/css/layout/todayReservation.css}" rel="stylesheet">
+</th:block>
+
+<body>
+<main layout:fragment="content" class="container">
+
+    <!-- 예약 현황 페이지 -->
+    <div class="mb-3">
+        <label for="floorSelect"></label>
+        <select id="floorSelect" class="form-select w-auto">
+            <option value="7">7층 연습실</option>
+            <option value="5">5층 연습실</option>
+        </select>
+    </div>
+
+    <table class="table table-bordered text-center" id="reservationTable">
+        <thead>
+        <tr>
+            <th>시간</th>
+            <!-- 방 이름 동적으로 렌더링 -->
+        </tr>
+        </thead>
+        <tbody>
+        <!-- 시간별 행 동적 렌더링 -->
+        </tbody>
+    </table>
+
+    <!-- 모달 -->
+    <div class="modal fade" id="reservationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form id="reservationForm" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">현장 예약 등록</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="modalRoomId">
+                    <input type="hidden" id="modalStartTime">
+                    <div class="mb-3">
+                        <label for="guestName" class="form-label">수강생 이름</label>
+                        <input type="text" class="form-control" id="guestName" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">예약하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+</main>
+<th:block layout:fragment="extra-js">
+    <script th:inline="javascript">
+        let loggedStaffId = [[${staffId}]];
+        let loggedRole = [[${role}]];
+    </script>
+    <script type="text/javascript" src="/js/todayReservationView.js"></script>
+</th:block>
+</body>
+</html>

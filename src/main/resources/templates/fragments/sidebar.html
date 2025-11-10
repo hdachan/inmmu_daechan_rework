@@ -1,0 +1,45 @@
+<div class="sidebar" id="sidebar" th:fragment="sidebar" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <div class="logoAndList">
+        <div class="logo-container">
+            <img th:src="@{/images/Logo1.png}" class="sidebar-logo">
+        </div>
+        <ul class="list-unstyled ps-3">
+
+            <!-- INSTRUCTOR, MANAGER, HEADOFFICE 권한이 있는 경우 보이게 함 -->
+            <li sec:authorize="hasAnyRole('INSTRUCTOR')">
+                <a href="/instructor/userAttendList">출결관리</a>
+                <a href="/instructor/trialUsers">체험레슨</a>
+                <a href="/instructor/oneDayClassList">원데이클래스</a>
+                <a href="/reservation/reservationForm">레슨방예약</a>
+                <a href="/reservation/todayReservationView">당일예약조회</a>
+            </li>
+
+            <!-- MANAGER, HEADOFFICE 권한이 있는 경우 보이게 함 -->
+            <li sec:authorize="hasAnyRole('MANAGER', 'HEADOFFICE')">
+                <a href="/manager/notice">공지사항</a>
+                <a href="/manager/users/addUserForm">회원추가</a>
+                <a href="/manager/users/userList">회원관리</a>
+                <a href="/manager/classes/classManageList">클래스관리</a>
+                <a href="/manager/staffs/monthlyResult">강사관리</a>
+                <a href="/reservation/reservationForm">레슨방예약</a>
+                <a href="/reservation/guest-reservation">밴드룸예약</a>
+                <a href="/reservation/todayReservationView">당일예약조회</a>
+            </li>
+
+
+            <li sec:authorize="hasAnyRole('RESERVATION')">
+                <a href="/reservation/todayReservationView">당일예약</a>
+            </li>
+
+            <li sec:authorize="hasAnyRole('GUEST')">
+                <a href="/reservation/todayReservationView">당일예약조회</a>
+                <a href="/reservation/guest-reservation">합주실예약</a>
+            </li>
+
+            <!-- HEADOFFICE 권한이 있는 경우만 보이게 함 -->
+<!--            <li sec:authorize="hasRole('HEADOFFICE')">-->
+<!--                <a href="/staffManageList">강사관리</a>-->
+<!--            </li>-->
+        </ul>
+    </div>
+</div>

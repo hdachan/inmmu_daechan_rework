@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 관리'">
+
+<th:block layout:fragment="extra-css">
+    <link href="/css/components/table.css" rel="stylesheet">
+</th:block>
+
+<body>
+<main layout:fragment="content" class="container">
+    <div class="mb-2 d-flex justify-content-between align-items-center">
+    <!-- 조회 폼 및 등록 버튼 -->
+    <div class="mb-2 d-flex align-items-center">
+
+        <a class="btn editBtn me-3" th:href="@{/manager/staffs/addStaffForm}">강사 등록</a>
+
+        <form th:action="@{/manager/staffs/monthlyResult}" method="get" class="d-flex align-items-center gap-2">
+            <!-- 월 선택 -->
+            <input type="month" id="yearMonthSelect" name="yearMonth" class="form-control form-control-sm"
+                   th:value="${selectedYearMonth}"
+                   th:attr="min=${minYearMonth}, max=${maxYearMonth}">
+
+            <!-- 강사 이름 검색 -->
+            <input type="text" name="staffName" class="form-control form-control-sm"
+                   placeholder="강사 이름 검색" th:value="${searchStaffName}">
+
+            <button type="submit" class="btn btn-sm user-search-btn">조회</button>
+        </form>
+
+
+    </div>
+        <div class="d-flex align-items-center px-2">
+
+            <div class="row mb-3">
+                <div class="col me-3 responsive-table-wrapper">
+                    <table class="table table-sm table-bordered text-center w-auto mx-auto">
+                        <thead class="table-light">
+                        <tr>
+                            <th>수강인원</th>
+                            <th>수강종료</th>
+                            <th>홀딩</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td th:text="${salarySummary != null && salarySummary.totalNeedPayOrPaidCount != null ? #numbers.formatInteger(salarySummary.totalNeedPayOrPaidCount, 0, 'COMMA') : '-'}"></td>
+                            <td th:text="${salarySummary != null && salarySummary.totalDropCount != null ? #numbers.formatInteger(salarySummary.totalDropCount, 0, 'COMMA') : '-'}"></td>
+                            <td th:text="${salarySummary != null && salarySummary.totalHoldingCount != null ? #numbers.formatInteger(salarySummary.totalHoldingCount, 0, 'COMMA') : '-'}"></td>
+
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <div class="row mb-3">
+                <div class="col responsive-table-wrapper">
+                    <table class="table table-sm table-bordered text-center w-auto mx-auto">
+                        <thead class="table-light">
+                        <tr>
+                            <th>합계</th>
+                            <th>원천징수</th>
+                            <th>실지급</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td th:text="${salarySummary != null && salarySummary.totalSalary != null ? #numbers.formatInteger(salarySummary.totalSalary, 0, 'COMMA') : '-'}"></td>
+                            <td th:text="${salarySummary != null && salarySummary.totalTax != null ? #numbers.formatInteger(salarySummary.totalTax, 0, 'COMMA') : '-'}"></td>
+                            <td th:text="${salarySummary != null && salarySummary.totalNet != null ? #numbers.formatInteger(salarySummary.totalNet, 0, 'COMMA') : '-'}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 강사 리스트 테이블 -->
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>이름</th>
+                <th>로그인 ID</th>
+                <th>수강</th>
+                <th>종료</th>
+                <th>홀딩</th>
+                <th>1시간</th>
+                <th>30분</th>
+                <th>레코딩</th>
+                <th>입시</th>
+                <th>이론</th>
+                <th>등록</th>
+                <th>미등록</th>
+                <th>인센1</th>
+                <th>인센2</th>
+                <th>인센3</th>
+                <th>인센4</th>
+                <th th:unless="${selectedYearMonth}">관리</th>
+                <th th:unless="${selectedYearMonth}">삭제</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="inst : ${instructors.content}" class="salary-row"
+                th:data-branch-id="${inst.branchId}"
+                th:data-staff-id="${inst.staffId}"
+                th:data-login-id="${inst.loginId}"
+                th:data-staff-name="${inst.staffName}"
+                th:data-base-rate="${inst.baseRate}"
+                th:data-extra-pay="${inst.extraPay}"
+                th:data-thirty-min-count="${inst.thirtyMinCount}"
+                th:data-one-hour-count="${inst.oneHourCount}"
+                th:data-recording-count="${inst.recording}"
+                th:data-uni-count="${inst.uni}"
+                th:data-theory-count="${inst.theory}"
+                th:data-one-day-count="${inst.oneDay}"
+                th:data-reg-trial-lesson-count="${inst.regTrialLessonCount}"
+                th:data-not-reg-trial-lesson-count="${inst.notRegTrialLessonCount}"
+                th:data-incentive1="${inst.incentive1}"
+                th:data-incentive2="${inst.incentive2}"
+                th:data-incentive3="${inst.incentive3}"
+                th:data-incentive4="${inst.incentive4}"
+                th:data-bank-name="${inst.bankName}"
+                th:data-account-number="${inst.accountNumber}" >
+                <td><button class="btn btn-link p-0 salary-btn">[[${inst.staffName}]]</button></td>
+                <td>[[${inst.loginId}]]</td>
+                <td>[[${inst.needPayOrPaidCount}]]</td>
+                <td>[[${inst.dropCount}]]</td>
+                <td>[[${inst.holdingCount}]]</td>
+                <td>[[${inst.oneHourCount}]]</td>
+                <td>[[${inst.thirtyMinCount}]]</td>
+                <td>[[${inst.recording}]]</td>
+                <td>[[${inst.uni}]]</td>
+                <td>[[${inst.theory}]]</td>
+                <td>[[${inst.regTrialLessonCount}]]</td>
+                <td>[[${inst.notRegTrialLessonCount}]]</td>
+                <td>[[${inst.incentive1}]]</td>
+                <td>[[${inst.incentive2}]]</td>
+                <td>[[${inst.incentive3}]]</td>
+                <td>[[${inst.incentive4}]]</td>
+                <td th:unless="${selectedYearMonth}"><button class="btn btn-outline-primary btn-sm reset-password-btn" th:data-staff-id="${inst.staffId}">🔧</button></td>
+                <td th:unless="${selectedYearMonth}"> <button class="btn btn-outline-danger btn-sm delete-staff-btn" th:data-staff-id="${inst.staffId}">🗑️</button></td>
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+    <div class="container mt-3">
+        <div class="row align-items-center">
+            <!-- 페이징: 가운데 정렬 -->
+            <div class="col d-flex justify-content-center">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination mb-0">
+                        <!-- 이전 버튼 -->
+                        <li class="page-item" th:classappend="${currentPage <= 0} ? 'disabled'">
+                            <a class="page-link"
+                               th:if="${currentPage > 0}"
+                               th:href="@{/manager/staffs/monthlyResult(
+                              yearMonth=${selectedYearMonth},
+                              staffName=${searchStaffName},
+                              page=${currentPage - 1},
+                              size=${instructors.size}
+                           )}">&laquo;</a>
+                            <span class="page-link" th:unless="${currentPage > 0}">&laquo;</span>
+                        </li>
+
+                        <!-- 현재 / 전체 -->
+                        <li class="page-item disabled">
+                        <span class="page-link">
+                            <span th:text="${currentPage + 1}"></span> /
+                            <span th:text="${totalPages}"></span>
+                        </span>
+                        </li>
+
+                        <!-- 다음 버튼 -->
+                        <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                            <a class="page-link"
+                               th:if="${currentPage + 1 < totalPages}"
+                               th:href="@{/manager/staffs/monthlyResult(
+                              yearMonth=${selectedYearMonth},
+                              staffName=${searchStaffName},
+                              page=${currentPage + 1},
+                              size=${instructors.size}
+                           )}">&raquo;</a>
+                            <span class="page-link" th:unless="${currentPage + 1 < totalPages}">&raquo;</span>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <!-- 엑셀 버튼: 오른쪽 정렬 -->
+            <div class="col-auto">
+                <button id="exportSalaryBtn" class="btn btn-success btn-sm">
+                    엑셀 다운로드
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 급여 모달 -->
+    <div class="modal fade" id="salaryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><span id="salaryStaffName"></span> 급여 수정</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+
+                        <!-- 1번째 줄: 기본시급, 수정버튼 + 기타급여, 저장버튼 -->
+                        <div class="d-flex mb-2 align-items-end mt-1">
+                            <div class="me-3">
+                                <label for="baseRateInput" class="form-label fw-bold">기본 시급 (₩)</label>
+                                <input type="number" id="baseRateInput" class="form-control form-control-sm">
+                            </div>
+                            <div class="me-4">
+                                <button id="updateBaseRate" class="btn btn-sm btn-warning mb-1">수정</button>
+                            </div>
+                            <div class="me-3">
+                                <label for="extraPayInput" class="form-label fw-bold">기타 급여 (₩)</label>
+                                <input type="number" id="extraPayInput" class="form-control form-control-sm">
+                            </div>
+                            <div>
+                                <button id="updateExtraPay" class="btn btn-sm btn-warning mb-1">저장</button>
+                            </div>
+                        </div>
+
+                        <!-- 2번째 줄: 은행명, 계좌번호, 저장버튼 -->
+                        <div class="d-flex align-items-end mt-3">
+                            <div class="me-3">
+                                <label for="bankNameSelect" class="form-label fw-bold">은행명</label>
+                                <select id="bankNameSelect" name="bankName" class="form-select form-select-sm">
+                                    <option th:value="''" disabled th:selected="${inst == null or inst.bankName == null}" >은행 선택</option>
+                                    <th:block th:each="bank : ${bankNameList}">
+                                        <option
+                                                th:value="${bank.name()}"
+                                                th:text="${bank.koreanName}"
+                                                th:selected="${inst != null and inst.bankName != null and bank.name() == inst.bankName.name()}">
+                                        </option>
+                                    </th:block>
+                                </select>
+                            </div>
+                            <div class="me-3">
+                                <label for="accountNumberInput" class="form-label fw-bold">계좌번호</label>
+                                <input type="text" id="accountNumberInput" class="form-control form-control-sm"
+                                       th:value="${inst != null ? inst.accountNumber : ''}" />
+                            </div>
+                            <div>
+                                <button id="updateBankInfoBtn" class="btn btn-sm btn-warning mb-1">은행 정보 저장</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>항목</th>
+                                    <th>건수</th>
+                                    <th>단가</th>
+                                    <th>금액</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salaryTbody"></tbody>
+                            <tfoot>
+                            <tr>
+                                <th>합계</th>
+                                <td colspan="2">
+
+                                </td>
+                                <td id="salaryTotal">
+
+                                </td>
+                            </tr>
+                            <tr><th>원천징수(3.3%)</th><td colspan="2"></td><td id="salaryTax"></td></tr>
+                            <tr><th>실지급</th><td colspan="2"></td><td id="salaryNet"></td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveCounts" type="button" class="btn btn-secondary me-auto">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔐 비밀번호 재설정 모달 -->
+    <div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-hammer"></i> 비밀번호 재설정 - <span id="modalStaffName"></span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="modalStaffId">
+                    <div class="mb-3">
+                        <label for="newPassword1" class="form-label">새 비밀번호</label>
+                        <input type="password" class="form-control" id="newPassword1" placeholder="새 비밀번호 입력">
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword2" class="form-label">비밀번호 확인</label>
+                        <input type="password" class="form-control" id="newPassword2" placeholder="다시 입력">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button class="btn btn-primary" onclick="submitResetPassword()">변경하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<th:block layout:fragment="extra-js">
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+
+        document.getElementById("exportSalaryBtn").addEventListener("click", async () => {
+            const ym = document.querySelector('#yearMonthSelect').value;
+
+            if (!ym) {
+                alert("📅 연월을 선택해주세요.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/manageInstructor/downloadExcel?yearMonth=${ym}`);
+                const data = await res.json();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    alert("📂 다운로드할 데이터가 없습니다.");
+                    return;
+                }
+
+                downloadSalaryExcel(data); // 서버에서 받은 데이터를 엑셀로 변환
+            } catch (err) {
+                console.error("💥 엑셀 다운로드 실패", err);
+                alert("⚠ 엑셀 다운로드 중 오류가 발생했습니다.");
+            }
+        });
+
+
+
+        (() => {
+
+            const TAX=0.033, DIFF=2000;
+            const qs=s=>document.querySelector(s);
+            const fmt=n=>n.toLocaleString();
+            let data={}, ym, isEditMode;
+            const toNum = v => Number(v) || 0;
+
+            document.addEventListener('click',e=>{
+
+                const btn = e.target.closest('.salary-btn');
+
+                if (!btn) return;
+
+                const row= btn.closest('.salary-row');
+
+                if (!row) return;
+
+                // 데이터 초기화
+                const ds=row.dataset;
+
+                ym=qs('input[name="yearMonth"]').value||new Date().toISOString().slice(0,7);
+                const todayYM = new Date().toISOString().slice(0,7);
+                isEditMode = ym !== todayYM;
+
+                data={
+                    branchId:+ds.branchId,
+                    staffId:+ds.staffId,
+                    loginId:ds.loginId,
+                    staffName:ds.staffName,
+                    baseRate:+ds.baseRate,
+                    extraPay: toNum(ds.extraPay),
+                    needPayOrPaidCount:   +ds.needPayOrPaidCount,
+                    dropCount:            +ds.dropCount,
+                    holdingCount:         +ds.holdingCount,
+                    thirty:+ds.thirtyMinCount,
+                    oneHour:+ds.oneHourCount,
+                    recording:+ds.recordingCount,
+                    uni:+ds.uniCount,
+                    theory:+ds.theoryCount,
+                    oneDay:+ds.oneDayCount,
+                    reg:+ds.regTrialLessonCount,
+                    notReg:+ds.notRegTrialLessonCount,
+                    inc1:+ds.incentive1,
+                    inc2:+ds.incentive2,
+                    inc3:+ds.incentive3,
+                    inc4:+ds.incentive4,
+                    bankName:ds.bankName,
+                    accountNumber:ds.accountNumber
+                };
+
+                qs('#salaryStaffName').textContent=data.staffName;
+                qs('#baseRateInput').value=data.baseRate;
+                qs('#extraPayInput').value=data.extraPay;
+
+                qs('#bankNameSelect').value = data.bankName || "";
+                qs('#accountNumberInput').value = data.accountNumber || "";
+
+                render();
+
+                new bootstrap.Modal(qs('#salaryModal')).show();
+            });
+
+            function render() {
+                const tbody = qs('#salaryTbody');
+                tbody.innerHTML = '';
+                let sum = 0;
+
+                const ROWS = [
+                    ['30분',         'thirty', 10000],
+                    ['1시간',        'oneHour', d => d.baseRate],
+                    ['레코딩',       'recording', d => d.baseRate + DIFF],
+                    ['입시',         'uni', 35000],
+                    ['음악이론',         'theory', 25000],
+                    ['원데이클래스',         'oneDay', d => d.baseRate],
+                    ['체험(등록)',   'reg', 10000],
+                    ['체험(미등록)', 'notReg', 5000],
+                    ['3개월 인센',   'inc1', 10000, 'inc3'],
+                    ['6개월 인센',   'inc2', 20000, 'inc4'],
+                    ['기타',         'extraPay', '-']
+                ];
+
+                ROWS.forEach(r => {
+                    const [lbl, key, unit, extraKey] = r;
+                    // key와 extraKey를 합쳐서 실제 “건수(cnt)”를 계산
+                    const cnt = data[key] + (extraKey ? data[extraKey] : 0);
+
+                    // 화면에 보여줄 단가(u_display):
+                    // unit이 '-'이면 '-', 아니면 함수 결과나 숫자 그대로
+                    const u_display = unit === '-'
+                        ? '-'
+                        : (typeof unit === 'function' ? unit(data) : unit);
+
+                    // 실제 합계 계산 시 곱할 단가(u_calc):
+                    // unit이 '-'인 경우에 cnt * 1, 그 외에는 u_display(숫자)
+                    const u_calc = unit === '-'
+                        ? 1
+                        : u_display;
+
+                    // 금액(amt) = cnt × u_calc
+                    const amt = cnt * u_calc;
+
+                    // cnt가 0 이상일 때 합계(sum)에 amt를 더함
+                    if (cnt) {
+                        sum += amt;
+                    }
+
+                    // ———— “전월조회일(input) vs 일반 텍스트” 로직 ————
+                    // isEditMode가 true면서 key가 'extraPay'가 아닐 때에만 <input>으로, 그 외엔 텍스트
+                    let cntCell;
+                    if (isEditMode && key !== 'extraPay') {
+                        cntCell = `<td>
+                           <input
+                             type="number"
+                             class="form-control form-control-sm count-input"
+                             data-key="${key}"
+                             value="${cnt}"
+                           />
+                       </td>`;
+                    } else {
+                        cntCell = `<td>${cnt}</td>`;
+                    }
+
+                    // 단가는 화면에 u_display를 그대로, u_display가 '-'일 땐 '-' 출력
+                    const unitCell = `<td>${u_display === '-' ? '-' : fmt(u_display)}</td>`;
+                    // 금액은 항상 fmt(amt) 형태로 출력
+                    const amtCell  = `<td>${fmt(amt)}</td>`;
+
+                    // 테이블에 한 줄 추가
+                    tbody.insertAdjacentHTML('beforeend', `
+            <tr>
+              <td>${lbl}</td>
+              ${cntCell}
+              ${unitCell}
+              ${amtCell}
+            </tr>
+        `);
+                });
+
+                // 원천징수(3.3%) 계산
+                const tax = Math.round(sum * TAX);
+
+                qs('#salaryTotal').textContent = fmt(sum);
+                qs('#salaryTax').textContent   = fmt(tax);
+                qs('#salaryNet').textContent   = fmt(sum - tax);
+
+     }
+
+            // 건수 인풋 변경 시 data 객체 업데이트
+            document.addEventListener('input', e => {
+                const inp = e.target.closest('.count-input');
+                if (!inp) return;
+                const k = inp.dataset.key;
+                data[k] = Number(inp.value) || 0;
+                render();
+            });
+
+            // 1) 기본급 업데이트
+            qs('#updateBaseRate').onclick=e=>{
+                e.preventDefault();
+                const v=+qs('#baseRateInput').value;
+                fetch(`/api/manageInstructor/${data.staffId}/base-rate?yearMonth=${ym}&baseRate=${v}`,{
+                    method:'PATCH', headers:{'X-CSRF-TOKEN':qs('meta[name="_csrf"]').content}
+                }).then(r=>r.ok?r.json():Promise.reject())
+                    .then(_=>{data.baseRate=v;render();alert('기본 시급이 저장되었습니다.')});
+            };
+
+            // 2) 기타 급여 저장
+            qs('#updateExtraPay').onclick=e=>{
+                e.preventDefault();
+                const v=+qs('#extraPayInput').value;
+                fetch('/api/manageInstructor/extra-pay',{
+                    method:'POST',
+                    headers:{'Content-Type':'application/json','X-CSRF-TOKEN':qs('meta[name="_csrf"]').content},
+                    body:JSON.stringify({branchId:data.branchId,staffId:data.staffId,loginId:data.loginId,staffName:data.staffName,yearMonth:ym,extraPay:v})
+                }).then(r=>r.ok?r.json():Promise.reject())
+                    .then(_=>{data.extraPay=v;render();alert('기타 급여가 저장되었습니다.')});
+            };
+
+            // 3) 건수(출석정보) 저장
+            qs('#saveCounts').onclick = e => {
+                e.preventDefault();
+                // request DTO 구조에 맞춰 counts 맵 빌드
+                const payload = {
+
+                    branchId:                 data.branchId,
+                    staffId:                  data.staffId,
+                    staffName:                data.staffName,
+                    loginId:                  data.loginId,
+
+                    reportYear:               +ym.split('-')[0],
+                    reportMonth:              +ym.split('-')[1],
+
+                    needPayOrPaidCount:       data.needPayOrPaidCount,
+                    dropCount:                data.dropCount,
+                    holdingCount:             data.holdingCount,
+
+                    // DTO 프로퍼티명에 맞춰서
+                    oneHourCount:             data.oneHour,
+                    thirtyMinCount:           data.thirty,
+                    recording:                data.recording,
+                    uni:                      data.uni,
+                    theory:                      data.theory,
+                    oneDay:                      data.oneDay,
+
+                    regTrialLessonCount:      data.reg,
+                    notRegTrialLessonCount:   data.notReg,
+
+                    incentive1:               data.inc1,
+                    incentive2:               data.inc2,
+                    incentive3:               data.inc3,
+                    incentive4:               data.inc4
+                };
+
+                fetch('/api/manageInstructor/counts', {
+                    method:'POST',
+                    headers:{
+                        'Content-Type':'application/json',
+                        'X-CSRF-TOKEN':qs('meta[name="_csrf"]').content
+                    },
+                    body: JSON.stringify(payload)
+                })
+                    .then(r=>r.ok?r.json():Promise.reject())
+                    .then(_=> alert('출석정보가 저장되었습니다.'))
+                    .catch(err=>{ console.error(err); alert('출석정보 저장 실패'); });
+            };
+
+            document.getElementById("updateBankInfoBtn").addEventListener("click", () => {
+                const bankName = document.getElementById("bankNameSelect").value;
+                const accountNumber = document.getElementById("accountNumberInput").value;
+
+                fetch(`/api/manageInstructor/${data.staffId}/updateBankInfo`, {
+                    method: 'POST',
+                    headers:{
+                        'Content-Type':'application/json',
+                        'X-CSRF-TOKEN':qs('meta[name="_csrf"]').content
+                    },
+                    body: JSON.stringify({
+                        bankName: bankName,
+                        accountNumber: accountNumber
+                    })
+                })
+                    .then(res => res.json())
+                    .then(data => alert(data.message || data.error))
+                    .catch(err => alert("요청 중 오류가 발생했습니다."));
+            });
+        })();
+
+        function downloadSalaryExcel(salaryResults) {
+            const TAX = 0.033;
+            const DIFF = 2000;
+
+            const wb = XLSX.utils.book_new();
+            const ws_data = [
+                ["강사이름", "원천징수 전", "실지급액"]
+            ];
+
+            salaryResults.forEach(r => {
+                const baseRate = r.baseRate ?? 0;
+
+                const sum =
+                    (baseRate * r.oneHourCount) +
+                    (10000 * r.thirtyMinCount) +
+                    ((baseRate + DIFF) * r.recording) +
+                    (35000 * r.uni) +
+                    (25000 * r.theory) +
+                    (baseRate * r.oneDay) +
+                    (10000 * r.regTrialLessonCount) +
+                    (5000 * r.notRegTrialLessonCount) +
+                    ((r.incentive1 + r.incentive3) * 10000) +
+                    ((r.incentive2 + r.incentive4) * 20000) +
+                    (r.extraPay ?? 0);
+
+                const tax = Math.round(sum * TAX);
+                const net = sum - tax;
+
+                ws_data.push([
+                    r.staffName,
+                    sum,
+                    net
+                ]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            XLSX.utils.book_append_sheet(wb, ws, "강사별급여");
+            XLSX.writeFile(wb, "강사별_급여정산.xlsx");
+        }
+
+    </script>
+    <script>
+
+        document.addEventListener("click", function (e) {
+
+            if (e.target.closest(".delete-staff-btn")) {
+
+                const button = e.target.closest(".delete-staff-btn");
+                const staffId = button.dataset.staffId;
+
+                if (!confirm("삭제된 강사는 되돌릴 수 없습니다. 정말 삭제하시겠습니까?")) return;
+
+                fetch(`/api/manageInstructor/${staffId}/delete`, {
+                    method: "DELETE",
+                    headers: {
+                        "X-CSRF-TOKEN": document.querySelector("meta[name='_csrf']").getAttribute("content")
+                    }
+                })
+                    .then(response => {
+                        if (!response.ok) return response.json().then(err => { throw new Error(err.error); });
+                        return response.json();
+                    })
+                    .then(data => {
+                        alert(data.message || "강사가 삭제되었습니다.");
+                        //loadClasses(); // 테이블 갱신
+                    })
+                    .catch(error => {
+                        console.error("삭제 중 오류:", error);
+                        alert(error.message);
+                    });
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            const target = e.target.closest(".reset-password-btn");
+            if (!target) return;
+
+            const staffId = target.dataset.staffId;
+            const staffName = target.dataset.staffName;
+
+            document.getElementById("modalStaffId").value = staffId;
+            document.getElementById("modalStaffName").textContent = staffName;
+
+            console.log(staffId);
+
+            const modal = new bootstrap.Modal(document.getElementById("resetPasswordModal"));
+            modal.show();
+        });
+
+
+        function submitResetPassword() {
+
+
+            const staffId = document.getElementById("modalStaffId").value;
+            const password1 = document.getElementById("newPassword1").value;
+            const password2 = document.getElementById("newPassword2").value;
+
+            console.log(staffId);
+
+            if (!password1 || password1.length < 6) {
+                alert("비밀번호는 6자 이상이어야 합니다.");
+                return;
+            }
+
+            if (password1 !== password2) {
+                alert("비밀번호가 일치하지 않습니다.");
+                return;
+            }
+
+            fetch(`/api/manageInstructor/${staffId}/reset-password`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRF-TOKEN": document.querySelector("meta[name='_csrf']").getAttribute("content")
+                },
+                body: new URLSearchParams({ newPassword: password1 })
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error("요청 실패 : 강사의 비밀번호만 변경 가능합니다.");
+                    return res.text();
+                })
+                .then(msg => {
+                    alert(msg);
+                    location.reload();
+                })
+                .catch(err => {
+                    alert("🚨 오류 발생: " + err.message);
+                });
+        }
+    </script>
+</th:block>
+</body>
+</html>

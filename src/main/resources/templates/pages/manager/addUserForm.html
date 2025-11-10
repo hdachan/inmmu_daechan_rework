@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 등록'">
+
+        <th:block layout:fragment="extra-css">
+            <link th:href="@{/css/layout/regForm.css}" rel="stylesheet">
+            <link th:href="@{/css/components/bootstrap-datepicker.css}" rel="stylesheet" type="text/css">
+            <link rel="icon" href="data:,"> <!--favicon.ico 리다이렉트 방지-->
+        </th:block>
+
+    <body>
+    <main layout:fragment="content" class="container">
+        <div class="text-center mt-5">
+            <h1 class="memberRegH1"> 회원 등록 (<span th:text="${userInfo.branchName}"></span>점) </h1>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-7 mx-auto">
+                <div class="card mt-2 mx-auto p-4 bg-light shadow-lg cardBody">
+                    <div class="card-body bg-light">
+                        <div class="container">
+                            <form id="userForm">
+                                <input type="hidden" name="branchId" th:value="${branchId}">
+
+                                <!-- 🔴 에러 메시지 -->
+                                <div id="errorMessage" class="alert alert-danger" style="display: none;"></div>
+
+                                <div class="controls">
+                                    <!-- 1. 기본 정보 -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>이름 *</label>
+                                            <input type="text" class="form-control" name="username" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>생년월일 *</label>
+                                            <input type="date" class="form-control" name="birth" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- 2. 연락처 -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>연락처 *</label>
+                                            <input type="text" class="form-control" name="phone" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>비상 연락처</label>
+                                            <input type="text" class="form-control" name="secondPhone">
+                                        </div>
+                                    </div>
+
+                                    <!-- 3. 지역 정보 -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>지역(시) *</label>
+                                            <input type="text" class="form-control" name="location" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>지역(동) *</label>
+                                            <input type="text" class="form-control" name="locationDetail" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- 4. 체험과목 & 체험강사 -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>체험과목 *</label>
+                                            <select id="courseSelect"
+                                                    class="form-control"
+                                                    name="trialCourse"
+                                                    th:attr="data-one-day-course-name=${oneDayCourseName}">
+                                                <option th:each="course : ${courseList}" th:value="${course.courseName}" th:text="${course.courseName}"></option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>체험강사 *</label>
+                                            <select class="form-control" name="trialStaff">
+                                                <option th:each="staff : ${staffList}" th:value="${staff.staffId}" th:text="${staff.staffName}"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- 5. 유입경로 -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>유입경로 *</label>
+                                            <select class="form-control" name="userRefer">
+                                                <option th:each="refer : ${userReferList}" th:value="${refer}" th:text="${refer.displayName}"></option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>유입경로 상세</label>
+                                            <input type="text" class="form-control" name="userReferDetail">
+                                        </div>
+                                    </div>
+
+                                    <!-- 기존 payMethodRow, oneDayStaff 부분을 아래와 같이 교체 -->
+                                    <!-- ONEDAYCLASS 선택 시에만 보여질 섹션 -->
+                                    <div id="oneDaySection" class="row" style="display: none;">
+                                        <!-- 결제 수단 -->
+                                        <div class="col-md-6">
+                                            <label>결제 수단 *</label>
+                                            <select name="payMethod" class="form-control">
+                                                <option th:each="pm : ${payMethodList}"
+                                                        th:value="${pm}"
+                                                        th:text="${pm}"></option>
+                                            </select>
+                                        </div>
+
+                                        <!-- 원데이 클래스 담당 강사 -->
+                                        <div class="col-md-6">
+                                            <label>원데이강사 *</label>
+                                            <select class="form-control" name="oneDayStaff">
+                                                <option th:each="staff : ${staffList}"
+                                                        th:value="${staff.staffId}"
+                                                        th:text="${staff.staffName}"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- 6. 등록 버튼 -->
+                                    <div class="row">
+                                        <div class="col-md-12 text-center">
+                                            <button type="button" id="submitButton" class="btn btn-send">회원 등록</button>
+                                        </div>
+                                    </div>
+
+                                </div> <!-- controls -->
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ✅ AJAX 스크립트 추가 -->
+
+
+
+    <th:block layout:fragment="extra-js">
+        <!--datePicker-->
+            <script   type="text/javascript" th:src="@{/js/bootstrap-datepicker.js}"></script>        <!--datepicker 사용시 필수 // core  -->
+            <script   type="text/javascript" th:src="@{/js/bootstrap-datepicker.ko.min.js}"></script>     <!--datepicker 사용시 필수 // 한국어 -->
+            <script   type="text/javascript" th:src="@{/js/addUserForm.js}"></script>
+
+    </th:block>
+    </body>
+</html>

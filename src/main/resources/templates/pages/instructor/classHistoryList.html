@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 등록'">
+
+<th:block layout:fragment="extra-css">
+    <link href="/css/components/table.css" rel="stylesheet">
+</th:block>
+
+<body>
+<main layout:fragment="content" class="container">
+
+    <div class="mb-2 d-flex justify-content-between align-items-center">
+        <button id="cancelAttendanceBtn" class="btn btn-danger btn-sm">
+            출석취소
+        </button>
+
+        <form id="monthForm" class="mb-3">
+            <select id="yearSelect" name="year">
+                <option value="2025" th:selected="${selectedYear == 2025}">2025</option>
+                <option value="2024" th:selected="${selectedYear == 2024}">2024</option>
+            </select>
+            <select id="monthSelect" name="month">
+                <option th:each="i : ${#numbers.sequence(1, 12)}"
+                        th:value="${i}"
+                        th:text="${i} + '월'"
+                        th:selected="${selectedMonth == i}"></option>
+            </select>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+            <table class="table table-sm">
+                <thead class="table-thead">
+                    <tr class="bg-light table-thead-tr">
+                        <th scope="col" width="20%">회차</th>
+                        <th scope="col" width="20%">시수유형</th>
+                        <th scope="col" width="20%">출석상태</th>
+                        <th scope="col" width="10%">출석일시</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                <!-- ✅ 초기 데이터 렌더링 (SSR) -->
+                    <tr th:each="history : ${historyList}">
+                        <td th:text="${history.round}"></td>
+                        <td th:text="${history.classDutation}"></td>
+                        <td th:text="
+                                    ${history.attendanceStatus.name() == 'ATTENDANCE'} ? '출석'
+                                    : (${history.attendanceStatus.name() == 'CANCEL'} ? '당일취소' : '')
+                                "></td>
+                        <td th:text="${#temporals.format(history.attendedAt, 'yyyy-MM-dd')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        <!-- ✅ AJAX 기반 추가 데이터 로딩 -->
+        </div>
+    <!-- Bootstrap Pagination -->
+    </div>
+</main>
+
+<th:block layout:fragment="extra-js">
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const classId = [[${classId}]];
+
+            // 월/년 변경 시 폼 자동 제출
+            document.getElementById("yearSelect")
+                .addEventListener("change", () => document.getElementById("monthForm").submit());
+            document.getElementById("monthSelect")
+                .addEventListener("change", () => document.getElementById("monthForm").submit());
+
+
+            document.getElementById("cancelAttendanceBtn")?.addEventListener("click", function () {
+                if (!confirm("❗ 가장 최근 회차가 취소되며 되돌릴 수 없습니다.\n정말 취소하시겠습니까?")) return;
+
+                fetch(`/api/instructor/cancel-latest?classId=${classId}`, {
+                    method: "DELETE",
+                    headers: {
+                        "X-CSRF-TOKEN": document.querySelector("meta[name='_csrf']").getAttribute("content")
+                    }
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        alert(data.message);
+                        if (data.success) location.reload();
+                    })
+                    .catch(err => {
+                        console.error("❌ 출석 취소 실패:", err);
+                        alert("🚨 서버 오류가 발생했습니다.");
+                    });
+            });
+        });
+
+    </script>
+<!--    <script type="text/javascript" src="/js/classHistoryList.js"></script>-->
+</th:block>
+</body>
+</html>

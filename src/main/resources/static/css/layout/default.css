@@ -1,0 +1,17 @@
+/*default.css*/
+
+body {
+    font-family:"Noto Sans Batak";
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa;
+}
+
+/* 메인 콘텐츠 스타일 */
+.headerAndMainContent {
+    margin-left: 250px;
+    margin-top: 70px; /* navbar 높이만큼 여백 추가 */
+    padding: 20px;
+}
+
+

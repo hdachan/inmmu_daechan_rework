@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 등록'">
+
+        <th:block layout:fragment="extra-css">
+            <link th:href="@{/css/layout/regForm.css}" rel="stylesheet">
+            <link th:href="@{/css/components/bootstrap-datepicker.css}" rel="stylesheet" type="text/css">
+        </th:block>
+
+    <body>
+        <main layout:fragment="content" class="container">
+
+                    <div class=" text-center mt-5 ">
+                        <h1 class="memberRegH1"> 수강권 등록 (동탄점) </h1>
+                    </div>
+                    <div class="row ">
+                        <div class="col-lg-7 mx-auto">
+                            <div class="card mt-2 mx-auto p-4 bg-light shadow-lg cardBody">
+                                <div class="card-body bg-light">
+                                    <div class = "container">
+                                        <form id="session-form" th:action="@{/manager/classes/registerSession}" method="post">
+                                            <!-- classId를 hidden input으로 전달 -->
+                                            <input type="hidden" name="classId" th:value="${sessionFormDTO.classId}">
+
+                                            <div class="controls">
+                                                <!-- 이름 -->
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="form-group">
+                                                            <label for="form_username">이름</label>
+                                                            <input id="form_username" type="text" name="username" class="form-control" th:value="${sessionFormDTO.username}" readonly>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 수강 과목 -->
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="form-group">
+                                                            <label for="form_course">수강 과목</label>
+                                                            <input type="text" id="form_course" name="courseName" class="form-control" th:value="${sessionFormDTO.courseName}" readonly>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 담당 강사 -->
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="form-group">
+                                                            <label for="form_staff">담당 강사</label>
+                                                            <input type="text" id="form_staff" name="staffName" class="form-control" th:value="${sessionFormDTO.staffName}" readonly>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 결제 수단 -->
+                                                <div class="row">
+
+                                                    <div class="col-md-6">
+
+                                                        <div class="form-group">
+                                                            <label>결제 수단 *</label>
+                                                            <select class="form-control" name="payMethod">
+                                                                <option th:each="payMethod : ${payMethodList}" th:value="${payMethod}" th:text="${payMethod}"></option>
+                                                            </select>
+                                                        </div>
+
+                                                    </div>
+
+                                                    <div class="col-md-6">
+                                                        <label for="purchaseDate" class="form-label">결제일</label>
+                                                        <input
+                                                                type="date"
+                                                                id="purchaseDate"
+                                                                class="form-control"
+                                                                name="purchaseDate"
+                                                                th:value="|${T(java.time.LocalDate).now()}|"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <!-- 회차 선택 -->
+                                                <div class="row">
+                                                    <div class="col-md-3">
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" id="sessionCount1" name="sessionCount" value="1" class="custom-control-input" required>
+                                                            <label class="custom-control-label" for="sessionCount1">1회차</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" id="sessionCount4" name="sessionCount" value="4" class="custom-control-input" required>
+                                                            <label class="custom-control-label" for="sessionCount4">4회차</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" id="sessionCount8" name="sessionCount" value="8" class="custom-control-input" required>
+                                                            <label class="custom-control-label" for="sessionCount8">8회차</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" id="sessionCount12" name="sessionCount" value="12" class="custom-control-input" required>
+                                                            <label class="custom-control-label" for="sessionCount12">12회차</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 제출 버튼 -->
+                                                <div class="row">
+                                                    <div class="col-md-12 text-center">
+                                                        <input type="submit" class="btn btn-success btn-send pt-2 btn-block" value="수강권 등록">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        </main>
+
+
+        <th:block layout:fragment="extra-js">
+            <script th:if="${errorMessage != null}">
+                alert([[${errorMessage}]]);
+            </script>
+
+            <script th:if="${successMessage != null}">
+                alert([[${successMessage}]]);
+            </script>
+
+        </th:block>
+    </body>
+</html>

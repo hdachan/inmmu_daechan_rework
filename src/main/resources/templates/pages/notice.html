@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'공지사항 관리'">
+
+<head>
+    <th:block layout:fragment="extra-css">
+        <style>
+            :root{--accent:#2b6cb0;--muted:#6b7280;--bg:#f7fafc}
+            body{background:var(--bg)}
+            .container{max-width:1100px;margin:36px auto;padding:20px}
+            header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+            h1{margin:0;font-size:1.4rem}
+            .top-controls{display:flex;gap:8px;align-items:center}
+            .btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+            .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(43,108,176,.14)}
+            .search{display:flex;gap:8px;align-items:center}
+            input[type=text]{padding:8px 10px;border-radius:8px;border:1px solid #ddd;min-width:220px}
+            .card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(16,24,40,.06)}
+            table{width:100%;border-collapse:collapse;font-size:0.95rem}
+            th, td{padding:10px 12px;text-align:left;border-bottom:1px solid #f0f0f0}
+            th{color:var(--muted);font-weight:600;font-size:0.85rem}
+            tr:hover td{background:#fcfdff}
+            .title{font-weight:600}
+            .meta{color:var(--muted);font-size:0.85rem}
+            .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:0.75rem;background:#eef2ff;color:var(--accent)}
+            .pagination{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:12px}
+            .page{padding:6px 10px;border-radius:8px;border:1px solid #e6e8eb;background:#fff;cursor:pointer}
+            .page.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+            .detail{margin-top:12px;background:#fff;padding:16px;border-radius:12px}
+            .detail h2{margin:0 0 8px 0}
+            .detail .body{white-space:pre-wrap;color:#222}
+            form.notice-form{display:grid;gap:8px}
+            label{font-size:0.85rem;color:var(--muted)}
+            textarea{min-height:160px;padding:10px;border-radius:8px;border:1px solid #ddd}
+            @media (max-width:720px){
+                .search input[type=text]{min-width:120px}
+                th:nth-child(4), td:nth-child(4){display:none}
+            }
+        </style>
+    </th:block>
+</head>
+
+<body>
+<main layout:fragment="content" class="container">
+    <header>
+        <h1>공지사항 관리</h1>
+        <div class="top-controls">
+            <div class="search">
+                <input id="q" type="text" placeholder="제목 또는 내용 검색" />
+                <select id="filter" aria-label="필터">
+                    <option value="all">전체</option>
+                    <option value="notice">공지</option>
+                    <option value="event">이벤트</option>
+                    <option value="update">업데이트</option>
+                </select>
+                <button id="searchBtn" class="btn ghost">검색</button>
+            </div>
+
+            <!-- 🔒 HEADOFFICE 권한만 공지 작성 가능 -->
+            <button id="createBtn" class="btn" sec:authorize="hasRole('HEADOFFICE')">새 공지 작성</button>
+        </div>
+    </header>
+
+    <!-- 📋 공지사항 목록 -->
+    <section class="card">
+        <table>
+            <thead>
+            <tr>
+                <th style="width:6%">번호</th>
+                <th>제목</th>
+                <th style="width:18%">작성자 / 날짜</th>
+                <th style="width:12%">구분</th>
+                <th style="width:8%">조회</th>
+            </tr>
+            </thead>
+            <tbody id="noticeList"></tbody>
+        </table>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <div class="meta">총 <span id="totalCount">0</span>건</div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </section>
+
+    <!-- 📄 상세보기 -->
+    <section id="detailPanel" class="detail" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+            <div>
+                <h2 id="detailTitle">공지 제목</h2>
+                <div class="meta" id="detailMeta">작성자 • 날짜</div>
+            </div>
+            <div style="display:flex;gap:8px">
+                <!-- 수정/삭제는 HEADOFFICE만 가능 -->
+                <button id="editBtn" class="btn ghost" sec:authorize="hasRole('HEADOFFICE')">수정</button>
+                <button id="deleteBtn" class="btn" style="background:#ef4444" sec:authorize="hasRole('HEADOFFICE')">삭제</button>
+            </div>
+        </div>
+        <hr style="margin:12px 0;border:none;border-top:1px solid #f0f0f0" />
+        <div class="body" id="detailBody">상세 내용이 표시됩니다.</div>
+    </section>
+
+    <!-- 📝 작성/수정 다이얼로그 -->
+    <dialog id="formDialog">
+        <form method="dialog" class="notice-form" id="noticeForm">
+            <h3 id="formTitle">새 공지 작성</h3>
+            <div>
+                <label>구분</label>
+                <select id="type" required>
+                    <option value="notice">공지</option>
+                    <option value="event">이벤트</option>
+                    <option value="update">업데이트</option>
+                </select>
+            </div>
+            <div>
+                <label>제목</label>
+                <input id="title" type="text" required />
+            </div>
+            <div>
+                <label>내용</label>
+                <textarea id="content" required></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+                <button id="cancelForm" class="btn ghost">취소</button>
+                <button id="saveForm" class="btn">저장</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+
+<th:block layout:fragment="extra-js">
+    <script th:src="@{/js/notice.js}" defer></script>
+</th:block>
+</body>
+</html>

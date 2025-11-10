@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/default}"
+      layout:title="'회원 등록'">
+
+<th:block layout:fragment="extra-css">
+    <link href="/css/components/table.css" rel="stylesheet">
+</th:block>
+
+<body>
+
+<main layout:fragment="content" class="container">
+
+    <div class="mb-2 d-flex justify-content-between align-items-center">
+        <!-- 좌측: 검색창 -->
+        <form id="monthForm" class="mb-3">
+            <select id="yearSelect" name="year">
+                <option value="2025" th:selected="${selectedYear == 2025}">2025</option>
+                <option value="2024" th:selected="${selectedYear == 2024}">2024</option>
+            </select>
+            <select id="monthSelect" name="month">
+                <option th:each="i : ${#numbers.sequence(1, 12)}"
+                        th:value="${i}"
+                        th:text="${i} + '월'"
+                        th:selected="${selectedMonth == i}"></option>
+            </select>
+        </form>
+
+    </div>
+
+    <!-- 강사 출석부 목록 -->
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+            <tr class="text-center">
+                <th>이름</th>
+                <th>체험일</th>
+                <th>등록여부</th>
+            </tr>
+            </thead>
+            <tbody id="trialUserTableBody">
+            <!-- JS로 채워짐 -->
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<th:block layout:fragment="extra-js">
+    <script type="text/javascript" src="/js/trialUserList.js"></script>
+</th:block>
+</body>
+</html>
